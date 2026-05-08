@@ -52,3 +52,23 @@ endef
 
 $(eval $(call GadgetPreset,ncm,CDC-NCM,+kmod-usb-gadget-ncm))
 $(eval $(call GadgetPreset,acm,CDC-ACM,+kmod-usb-gadget-serial))
+$(eval $(call GadgetPreset,ecm,CDC-ECM,+kmod-usb-gadget-eth))
+
+# 1: board name (short), 2: board description, 3: preset package dependency
+define GadgetBoardConfig
+  define Package/$(PKG_NAME)-$(1)
+    SECTION:=utils
+    CATEGORY:=Utilities
+    TITLE+= USB gadget defaults for $(2)
+    DEPENDS+= +$(PKG_NAME) $(3)
+  endef
+
+  define Package/$(PKG_NAME)-$(1)/install
+	$(INSTALL_DIR) $$(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/board-configs/$(1) $$(1)/etc/uci-defaults/50-usbgadget-$(1)
+  endef
+
+  $$(eval $$(call BuildPackage,$(PKG_NAME)-$(1)))
+endef
+
+$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ecm))
