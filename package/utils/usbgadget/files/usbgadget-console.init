@@ -1,0 +1,21 @@
+#!/bin/sh /etc/rc.common
+
+# Login shell on the USB gadget serial port. procd's inittab only attaches
+# to ttys that exist when it parses /etc/inittab, and ttyGS0 is created
+# later by /etc/init.d/usbgadget, so run it as a respawning service.
+
+START=20
+USE_PROCD=1
+
+TTY=ttyGS0
+
+start_service() {
+	procd_open_instance
+	# /dev is not devtmpfs, so the node appears asynchronously via procd
+	# hotplug: wait for it. setsid + open makes the tty our controlling
+	# terminal (job control, SIGHUP on host disconnect -> respawn).
+	procd_set_param command /usr/bin/setsid /bin/sh -c \
+		"while [ ! -c /dev/$TTY ]; do sleep 1; done; exec /usr/libexec/login.sh </dev/$TTY >/dev/$TTY 2>&1"
+	procd_set_param respawn 3600 5 0
+	procd_close_instance
+}

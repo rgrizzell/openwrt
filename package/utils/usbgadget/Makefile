@@ -53,6 +53,21 @@ endef
 $(eval $(call GadgetPreset,ncm,CDC-NCM,+kmod-usb-gadget-ncm))
 $(eval $(call GadgetPreset,acm,CDC-ACM,+kmod-usb-gadget-serial))
 $(eval $(call GadgetPreset,ecm,CDC-ECM,+kmod-usb-gadget-eth))
+$(eval $(call GadgetPreset,ecm-acm,CDC-ECM + CDC-ACM composite,+kmod-usb-gadget-eth +kmod-usb-gadget-serial))
+
+define Package/$(PKG_NAME)-console
+  SECTION:=utils
+  CATEGORY:=Utilities
+  TITLE:=Login console on the USB gadget serial port (ttyGS0)
+  DEPENDS:=+$(PKG_NAME)
+endef
+
+define Package/$(PKG_NAME)-console/install
+	$(INSTALL_DIR) $(1)/etc/init.d
+	$(INSTALL_BIN) ./files/usbgadget-console.init $(1)/etc/init.d/usbgadget-console
+endef
+
+$(eval $(call BuildPackage,$(PKG_NAME)-console))
 
 # 1: board name (short), 2: board description, 3: preset package dependency
 define GadgetBoardConfig
@@ -71,4 +86,4 @@ define GadgetBoardConfig
   $$(eval $$(call BuildPackage,$(PKG_NAME)-$(1)))
 endef
 
-$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ecm))
+$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ecm-acm +$(PKG_NAME)-console))
