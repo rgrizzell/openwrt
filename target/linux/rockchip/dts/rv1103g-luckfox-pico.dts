@@ -13,6 +13,13 @@
 	model = "Luckfox Pico";
 	compatible = "luckfox,pico", "rockchip,rv1103";
 
+	chosen {
+		/* earlycon + console only; root/blkdevparts come from U-Boot env
+		 * sys_bootargs. Must override the vendor ipc.dtsi bootargs, whose
+		 * root=/dev/mmcblk1p7 would replace the env's root= on merge. */
+		bootargs = "earlycon=uart8250,mmio32,0xff4c0000 console=ttyS2,115200n8 loglevel=8 ignore_loglevel";
+	};
+
 	gpio4pa4:gpio4pa4 {
 		compatible = "regulator-fixed";
 		pinctrl-names = "default";
