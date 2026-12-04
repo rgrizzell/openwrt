@@ -39,6 +39,7 @@ platform_do_upgrade() {
 		;;
 	luckfox,rv1106-luckfox-pico-max|\
 	luckfox,rv1103-luckfox-pico-mini-nand|\
+	luckfox,rv1103-luckfox-pico-webbee-nand|\
 	onion,rv1103b-omega4-evb|\
 	plan44,rv1103b-p44-base-omega4|\
 	plan44,p44-xx-pico-max)
@@ -48,7 +49,8 @@ platform_do_upgrade() {
 		nand_do_upgrade "$1"
 		;;
 	luckfox,rv1103-luckfox-pico-mini-a|\
-	luckfox,rv1103-luckfox-pico-mini-b)
+	luckfox,rv1103-luckfox-pico-mini-b|\
+	luckfox,rv1103-luckfox-pico-webbee)
 		export_bootdevice && export_partdevice diskdev 0 || {
 			echo "Unable to determine upgrade device"
 			return 1
@@ -81,6 +83,11 @@ platform_check_image() {
 		nand_do_platform_check "luckfox_pico-mini-nand" "$1"
 		return $?
 		;;
+	luckfox,rv1103-luckfox-pico-webbee-nand)
+		# Same DEVICE_NAME vs board_name mismatch as mini-nand above.
+		nand_do_platform_check "luckfox_pico-webbee-nand" "$1"
+		return $?
+		;;
 	luckfox,rv1106-luckfox-pico-max|\
 	onion,rv1103b-omega4-evb|\
 	plan44,rv1103b-p44-base-omega4|\
@@ -89,7 +96,8 @@ platform_check_image() {
 		return $?
 		;;
 	luckfox,rv1103-luckfox-pico-mini-a|\
-	luckfox,rv1103-luckfox-pico-mini-b)
+	luckfox,rv1103-luckfox-pico-mini-b|\
+	luckfox,rv1103-luckfox-pico-webbee)
 		return 0
 		;;
 	*)
