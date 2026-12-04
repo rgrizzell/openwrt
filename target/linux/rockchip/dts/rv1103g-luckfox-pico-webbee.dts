@@ -24,12 +24,47 @@
 /**********SFC**********/
 &sfc {
 	status = "okay";
+	/* When booting from SD the bootloader never touches the FSPI pins, so
+	 * mux them here or spi-nand reads an all-zero ID. */
+	pinctrl-names = "default";
+	pinctrl-0 = <&fspi_pins &fspi_cs0>;
 	flash@0 {
 		compatible = "spi-nand";
 		reg = <0>;
 		spi-max-frequency = <75000000>;
 		spi-rx-bus-width = <4>;
 		spi-tx-bus-width = <1>;
+
+		/* Same layout as the NAND profile, so an SD-booted board can
+		 * inspect or reflash the NAND (nothing attaches UBI here). */
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "env";
+				reg = <0x000000 0x040000>;
+			};
+			partition@40000 {
+				label = "idblock";
+				reg = <0x040000 0x080000>;
+			};
+			partition@c0000 {
+				label = "uboot";
+				reg = <0x0c0000 0x080000>;
+			};
+			partition@140000 {
+				label = "boot";
+				reg = <0x140000 0x600000>;
+			};
+			partition@740000 {
+				label = "ubi";
+				/* Stops 4 blocks (512K) short of the end: the Rockchip loader
+				 * and vendor kernel keep their bad-block table there. */
+				reg = <0x740000 0x7840000>;
+			};
+		};
 	};
 };
 
