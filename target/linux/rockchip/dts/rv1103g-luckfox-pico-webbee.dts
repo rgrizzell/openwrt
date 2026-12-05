@@ -59,7 +59,11 @@
 				reg = <0x140000 0x600000>;
 			};
 			partition@740000 {
-				label = "ubi";
+				/* Not "ubi": the kernel auto-attaches MTDs named "ubi", and
+				 * mount_root would then take the NAND firmware's rootfs_data
+				 * as this SD system's overlay. Attach by hand if needed:
+				 * ubiattach -p /dev/mtd4 */
+				label = "nand-ubi";
 				/* Stops 4 blocks (512K) short of the end: the Rockchip loader
 				 * and vendor kernel keep their bad-block table there. */
 				reg = <0x740000 0x7840000>;
