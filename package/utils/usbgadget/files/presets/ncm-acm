@@ -1,0 +1,28 @@
+# Composite CDC-NCM (network) + CDC-ACM (serial console) gadget.
+# NCM batches several Ethernet frames per USB transfer, so it is faster
+# than ECM (measured on RV1103: ~250/~297 vs ~233/~214 Mbit/s to/from the
+# board) and is the class Windows (10+) has a built-in driver for.
+# 1d6b:0104 is the Linux Foundation "Multifunction Composite Gadget" ID.
+# Class 0xEF/0x02/0x01 (Misc/Common/IAD) lets hosts group each function's
+# interfaces via Interface Association Descriptors.
+config gadget 'g1'
+	option idVendor '0x1d6b'
+	option idProduct '0x0104'
+	option bDeviceClass '0xEF'
+	option bDeviceSubClass '0x02'
+	option bDeviceProtocol '0x01'
+	option manufacturer 'OpenWrt'
+	option product 'NCM+ACM Composite Gadget'
+
+config configuration 'cfg1'
+	option configuration 'NCM+ACM'
+	option MaxPower '500'
+	option gadget 'g1'
+
+config function 'ncm1'
+	option function 'ncm'
+	option configuration 'cfg1'
+
+config function 'acm1'
+	option function 'acm'
+	option configuration 'cfg1'

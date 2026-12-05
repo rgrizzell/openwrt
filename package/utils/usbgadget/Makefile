@@ -54,6 +54,7 @@ $(eval $(call GadgetPreset,ncm,CDC-NCM,+kmod-usb-gadget-ncm))
 $(eval $(call GadgetPreset,acm,CDC-ACM,+kmod-usb-gadget-serial))
 $(eval $(call GadgetPreset,ecm,CDC-ECM,+kmod-usb-gadget-eth))
 $(eval $(call GadgetPreset,ecm-acm,CDC-ECM + CDC-ACM composite,+kmod-usb-gadget-eth +kmod-usb-gadget-serial))
+$(eval $(call GadgetPreset,ncm-acm,CDC-NCM + CDC-ACM composite,+kmod-usb-gadget-ncm +kmod-usb-gadget-serial))
 
 define Package/$(PKG_NAME)-console
   SECTION:=utils
@@ -86,4 +87,4 @@ define GadgetBoardConfig
   $$(eval $$(call BuildPackage,$(PKG_NAME)-$(1)))
 endef
 
-$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ecm-acm +$(PKG_NAME)-console))
+$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ncm-acm +$(PKG_NAME)-console))
