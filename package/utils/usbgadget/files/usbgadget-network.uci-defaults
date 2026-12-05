@@ -1,0 +1,43 @@
+#!/bin/sh
+# Give a USB gadget network function (usb0) its own small subnet for the
+# host it's plugged into: interface "usb", 192.168.88.1/24, DHCP server,
+# in the lan firewall zone. Runs once on first boot, after the board
+# config (50-usbgadget-*) has picked the preset. Users reconfigure from here.
+
+uci -q get network.usb >/dev/null && exit 0
+
+preset="$(uci -q get usbgadget.@preset[0].name)"
+[ -n "$preset" ] || exit 0
+grep -q -E "option function '(ecm|ncm|rndis|eem|geth|subset)'" \
+	"/usr/share/usbgadget/$preset" 2>/dev/null || exit 0
+
+uci -q batch <<UCI
+set network.usb=interface
+set network.usb.proto='static'
+set network.usb.device='usb0'
+set network.usb.ipaddr='192.168.88.1'
+set network.usb.netmask='255.255.255.0'
+commit network
+UCI
+
+if [ -f /etc/config/dhcp ]; then
+	uci -q batch <<UCI
+set dhcp.usb=dhcp
+set dhcp.usb.interface='usb'
+set dhcp.usb.start='100'
+set dhcp.usb.limit='150'
+set dhcp.usb.leasetime='12h'
+set dhcp.usb.dhcpv4='server'
+commit dhcp
+UCI
+fi
+
+if [ -f /etc/config/firewall ]; then
+	zone="$(uci -q show firewall | sed -n "s/^firewall\.\([^.]*\)\.name='lan'$/\1/p" | head -n1)"
+	[ -n "$zone" ] && {
+		uci add_list "firewall.$zone.network=usb"
+		uci commit firewall
+	}
+fi
+
+exit 0

@@ -23,6 +23,8 @@ define Package/$(PKG_NAME)/install
 	$(INSTALL_DIR) $(1)/etc/config $(1)/etc/init.d
 	$(INSTALL_CONF) ./files/usbgadget.conf $(1)/etc/config/usbgadget
 	$(INSTALL_BIN) ./files/usbgadget.init $(1)/etc/init.d/usbgadget
+	$(INSTALL_DIR) $(1)/etc/uci-defaults
+	$(INSTALL_BIN) ./files/usbgadget-network.uci-defaults $(1)/etc/uci-defaults/60-usbgadget-network
 endef
 
 $(eval $(call BuildPackage,$(PKG_NAME)))
@@ -87,4 +89,4 @@ define GadgetBoardConfig
   $$(eval $$(call BuildPackage,$(PKG_NAME)-$(1)))
 endef
 
-$(eval $(call GadgetBoardConfig,luckfox-webbee,Luckfox Pico WebBee,+$(PKG_NAME)-ncm-acm +$(PKG_NAME)-console))
+$(eval $(call GadgetBoardConfig,luckfox-pico,Luckfox Pico Mini/Plus/Max/WebBee,+$(PKG_NAME)-ncm-acm +$(PKG_NAME)-console))

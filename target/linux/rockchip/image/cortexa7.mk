@@ -192,7 +192,7 @@ define Device/luckfox_pico-mini
   SOC := rv1103
   DEVICE_DTS := rv1103g-luckfox-pico-mini
   UBOOT_DEVICE_NAME := rv1106-sd
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip nandtest
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   IMAGES += sysupgrade.img.gz
   IMAGE/sysupgrade.img.gz := env-rv1106-sd-img | rockchip32-legacy-bin | append-rootfs | pad-extra 128k | gzip | append-metadata
 endef
@@ -219,7 +219,7 @@ define Device/luckfox_pico-mini-nand
   MKUBIFS_OPTS := -m 2048 -e 124KiB -c 2114
   DEVICE_DTS := rv1103g-luckfox-pico-mini-nand
   UBOOT_DEVICE_NAME := rv1103-nand
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip nandtest
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   KERNEL := kernel-bin | resource-img | boot-arm-nand-tb-bin
   IMAGE/boot.img := append-kernel
   IMAGE/env.img := env-rv1103-nand-img | rockchip-env-img
@@ -268,7 +268,7 @@ define Device/luckfox_pico-plus
   SOC := rv1103
   DEVICE_DTS := rv1103g-luckfox-pico-plus
   UBOOT_DEVICE_NAME := rv1106-sd
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   IMAGES += sysupgrade.img.gz
   IMAGE/sysupgrade.img.gz := env-rv1106-sd-img | rockchip32-legacy-bin | append-rootfs | pad-extra 128k | gzip | append-metadata
 endef
@@ -282,7 +282,7 @@ define Device/luckfox_pico-plus-nand
   MKUBIFS_OPTS := -m 2048 -e 124KiB -c 2114
   DEVICE_DTS := rv1103g-luckfox-pico-plus-nand
   UBOOT_DEVICE_NAME := rv1103-nand
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip nandtest
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   KERNEL := kernel-bin | resource-img | boot-arm-nand-tb-bin
   IMAGE/boot.img := append-kernel
   IMAGE/env.img := env-rv1103-nand-img | rockchip-env-img
@@ -303,7 +303,7 @@ define Device/luckfox_pico-webbee
   SOC := rv1103
   DEVICE_DTS := rv1103g-luckfox-pico-webbee
   UBOOT_DEVICE_NAME := rv1106-sd
-  DEVICE_PACKAGES += usbgadget-luckfox-webbee
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   DEVICE_PACKAGES += block-mount kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-fs-exfat
   IMAGES += sysupgrade.img.gz
   IMAGE/sysupgrade.img.gz := env-rv1106-sd-img | rockchip32-legacy-bin | append-rootfs | pad-extra 128k | gzip | append-metadata
@@ -318,7 +318,7 @@ define Device/luckfox_pico-webbee-nand
   MKUBIFS_OPTS := -m 2048 -e 124KiB -c 2114
   DEVICE_DTS := rv1103g-luckfox-pico-webbee-nand
   UBOOT_DEVICE_NAME := rv1103-nand
-  DEVICE_PACKAGES += usbgadget-luckfox-webbee
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   DEVICE_PACKAGES += block-mount kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-fs-exfat
   KERNEL := kernel-bin | resource-img | boot-arm-nand-tb-bin
   IMAGE/boot.img := append-kernel
@@ -377,7 +377,7 @@ define Device/luckfox_pico-max
   SOC := rv1106
   DEVICE_DTS := rv1106g-luckfox-pico-max
   UBOOT_DEVICE_NAME := rv1106-sd
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   IMAGES += sysupgrade.img.gz
   IMAGE/sysupgrade.img.gz := env-rv1106-sd-img | rockchip32-legacy-bin | append-rootfs | pad-extra 128k | gzip | append-metadata
 endef
@@ -391,7 +391,7 @@ define Device/luckfox_pico-max-nand
   MKUBIFS_OPTS := -m 2048 -e 124KiB -c 2114
   DEVICE_DTS := rv1106g-luckfox-pico-max-nand
   UBOOT_DEVICE_NAME := rv1106-nand
-  DEFAULT_PACKAGES += kmod-rknpu-rockchip
+  DEVICE_PACKAGES += usbgadget-luckfox-pico
   KERNEL := kernel-bin | resource-img | boot-arm-nand-tb-bin
   IMAGE/boot.img := append-kernel
   IMAGE/env.img := env-rv1106-nand-img | rockchip-env-img
