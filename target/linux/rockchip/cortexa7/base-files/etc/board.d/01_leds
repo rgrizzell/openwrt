@@ -1,0 +1,18 @@
+. /lib/functions/leds.sh
+. /lib/functions/uci-defaults.sh
+
+board=$(board_name)
+
+board_config_update
+
+case $board in
+luckfox,rv1103-luckfox-pico-webbee|\
+luckfox,rv1103-luckfox-pico-webbee-nand)
+	# single "work" LED: Ethernet link status (on with link, blinks on traffic)
+	ucidef_set_led_netdev "eth" "Ethernet" "work" "eth0" "link tx rx"
+	;;
+esac
+
+board_config_flush
+
+exit 0
