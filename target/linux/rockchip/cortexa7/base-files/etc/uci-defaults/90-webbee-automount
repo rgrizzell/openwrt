@@ -1,0 +1,17 @@
+# Auto-mount any data filesystem on the other boot medium (SD card when
+# NAND-booted, a user-made UBIFS volume when SD-booted) under /mnt/<dev>,
+# as scratch space for logs and captures. block-mount's 10-fstab has
+# already created /etc/config/fstab; nothing is ever formatted here, and an
+# SD-boot recovery card has no filesystem at offset 0, so it is left alone.
+. /lib/functions.sh
+
+case "$(board_name)" in
+luckfox,rv1103-luckfox-pico-webbee|\
+luckfox,rv1103-luckfox-pico-webbee-nand)
+	uci -q batch <<-UCI
+		set fstab.@global[0].anon_mount='1'
+		commit fstab
+	UCI
+	;;
+esac
+exit 0

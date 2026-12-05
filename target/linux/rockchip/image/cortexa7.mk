@@ -304,6 +304,7 @@ define Device/luckfox_pico-webbee
   DEVICE_DTS := rv1103g-luckfox-pico-webbee
   UBOOT_DEVICE_NAME := rv1106-sd
   DEVICE_PACKAGES += usbgadget-luckfox-webbee
+  DEVICE_PACKAGES += block-mount kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-fs-exfat
   IMAGES += sysupgrade.img.gz
   IMAGE/sysupgrade.img.gz := env-rv1106-sd-img | rockchip32-legacy-bin | append-rootfs | pad-extra 128k | gzip | append-metadata
 endef
@@ -318,6 +319,7 @@ define Device/luckfox_pico-webbee-nand
   DEVICE_DTS := rv1103g-luckfox-pico-webbee-nand
   UBOOT_DEVICE_NAME := rv1103-nand
   DEVICE_PACKAGES += usbgadget-luckfox-webbee
+  DEVICE_PACKAGES += block-mount kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 kmod-fs-exfat
   KERNEL := kernel-bin | resource-img | boot-arm-nand-tb-bin
   IMAGE/boot.img := append-kernel
   IMAGE/env.img := env-rv1103-nand-img | rockchip-env-img

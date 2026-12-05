@@ -1,0 +1,71 @@
+#!/bin/sh
+# Re-detect the microSD card on boards whose slot has no working
+# card-detect (WebBee: the controller always reports "present", so
+# inserts and removals while running are never seen).
+#
+#   sd-rescan        unmount anything on the card, reset the SD controller,
+#                    and let block-mount mount whatever is now in the slot
+#   sd-rescan eject  unmount and release the slot so the card can be pulled
+#
+# Refuses to run when the system booted from the SD card.
+
+. /lib/functions.sh
+
+MMC=ffaa0000.mmc
+DRV=/sys/bus/platform/drivers/dwmmc_rockchip
+DISK=mmcblk1
+
+case "$(board_name)" in
+luckfox,rv1103-luckfox-pico-webbee|\
+luckfox,rv1103-luckfox-pico-webbee-nand) ;;
+*) echo "sd-rescan: not supported on $(board_name)" >&2; exit 1 ;;
+esac
+
+case " $(cat /proc/cmdline) " in
+*" root=/dev/$DISK"*|*" storagemedia=sd "*)
+	echo "sd-rescan: booted from the SD card; refusing to reset it" >&2
+	exit 1 ;;
+esac
+
+release() {
+	local dev mnt rest
+	while read -r dev mnt rest; do
+		case "$dev" in
+		/dev/$DISK*)
+			umount "$mnt" || {
+				echo "sd-rescan: $mnt is busy; close files on it and retry" >&2
+				exit 1
+			}
+			echo "unmounted $mnt" ;;
+		esac
+	done < /proc/mounts
+	sync
+	[ -e "$DRV/$MMC" ] && echo "$MMC" > "$DRV/unbind"
+}
+
+case "$1" in
+eject)
+	release
+	echo "SD slot released; the card can be removed. Run 'sd-rescan' after inserting one."
+	;;
+"")
+	release
+	echo "$MMC" > "$DRV/bind"
+	# card init and the hotplug mount take a few seconds
+	i=0
+	while [ $i -lt 10 ] && ! grep -q " $DISK\$" /proc/partitions; do
+		sleep 1; i=$((i + 1))
+	done
+	if ! grep -q " $DISK\$" /proc/partitions; then
+		echo "No card detected."
+		exit 0
+	fi
+	sleep 2
+	grep "^/dev/$DISK" /proc/mounts | awk '{ print "mounted " $1 " on " $2 }'
+	grep -q "^/dev/$DISK" /proc/mounts ||
+		echo "Card detected but no mountable filesystem (blank, or an SD-boot recovery card)."
+	;;
+*)
+	echo "usage: sd-rescan [eject]" >&2
+	exit 1 ;;
+esac
