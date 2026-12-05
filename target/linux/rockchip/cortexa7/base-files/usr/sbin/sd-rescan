@@ -1,7 +1,8 @@
 #!/bin/sh
-# Re-detect the microSD card on boards whose slot has no working
-# card-detect (WebBee: the controller always reports "present", so
-# inserts and removals while running are never seen).
+# Re-detect the microSD card. On the Luckfox Pico boards the slot's
+# card-detect is assumed not to work (verified on WebBee: the controller
+# always reports "present", so inserts and removals while running are
+# never seen).
 #
 #   sd-rescan        unmount anything on the card, reset the SD controller,
 #                    and let block-mount mount whatever is now in the slot
@@ -16,8 +17,15 @@ DRV=/sys/bus/platform/drivers/dwmmc_rockchip
 DISK=mmcblk1
 
 case "$(board_name)" in
+luckfox,rv1103-luckfox-pico-mini-a|\
+luckfox,rv1103-luckfox-pico-mini-b|\
+luckfox,rv1103-luckfox-pico-mini-nand|\
+luckfox,rv1103-luckfox-pico-plus|\
+luckfox,rv1103-luckfox-pico-plus-nand|\
 luckfox,rv1103-luckfox-pico-webbee|\
-luckfox,rv1103-luckfox-pico-webbee-nand) ;;
+luckfox,rv1103-luckfox-pico-webbee-nand|\
+luckfox,rv1106-luckfox-pico-max|\
+luckfox,rv1106-luckfox-pico-max-nand) ;;
 *) echo "sd-rescan: not supported on $(board_name)" >&2; exit 1 ;;
 esac
 
@@ -58,6 +66,10 @@ eject)
 	done
 	if ! grep -q " $DISK\$" /proc/partitions; then
 		echo "No card detected."
+		exit 0
+	fi
+	if [ "$(uci -q get fstab.@global[0].anon_mount)" != 1 ]; then
+		echo "Card detected: $(cd /dev && ls $DISK* | tr '\n' ' ')(auto-mount is off; mount it by hand)"
 		exit 0
 	fi
 	sleep 2
